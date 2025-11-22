@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Formulario - Spring Boot</title>
+    <link rel="stylesheet" href="style/style.css" />
+</head>
+<body>
+<header>
+    <h1>Ejemplo de Spring Boot</h1>
+</header>
+
+<main>
+    <form class="saludoForm">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" class="nombre" required>
+
+        <label for="apPaterno">Apellido paterno</label>
+        <input id="apPaterno" type="text" class="apPaterno" required>
+
+        <label for="apMaterno">Apellido materno</label>
+        <input id="apMaterno" type="text" class="apMaterno" required>
+
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" type="email" class="correo" required>
+
+        <button type="submit">Enviar</button>
+    </form>
+
+    <h2>Respuesta del servidor:</h2>
+    <p class="respuesta"></p>
+</main>
+
+<script>
+    const form = document.querySelector(".saludoForm");
+    const respuestaP = document.querySelector(".respuesta");
+    const button = form.querySelector("button[type='submit']");
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        respuestaP.textContent = "";
+        button.disabled = true;
+
+        const datos = {
+            nombre: document.querySelector(".nombre").value.trim(),
+            apPaterno: document.querySelector(".apPaterno").value.trim(),
+            apMaterno: document.querySelector(".apMaterno").value.trim(),
+            correo: document.querySelector(".correo").value.trim()
+        };
+
+        try {
+            const respuesta = await fetch("/saludo", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(datos)
+            });
+
+            if (!respuesta.ok) {
+                respuestaP.textContent = `Error del servidor: ${respuesta.status} ${respuesta.statusText}`;
+                button.disabled = false;
+                return;
+            }
+
+            const json = await respuesta.json();
+            respuestaP.textContent = json.mensaje || "Respuesta recibida";
+        } catch (err) {
+            respuestaP.textContent = "No se pudo conectar con el servidor. Revisa que la app esté corriendo.";
+            console.error(err);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+</script>
+
+</body>
+</html>
